@@ -1,129 +1,71 @@
 name: Release
+# MIPS_QT5: Windows-only release (Qt 5.15.2, for Windows 7 / pre-1809 Windows 10).
+# Creates the GitHub release with an unsigned zip; then run "Sign Windows" with
+# this run's ID and the same version to replace it with the signed zip.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version number (e.g. v2.23)'
+        description: 'Version number (e.g. V2.25-qt5)'
         required: true
         type: string
       release_notes:
         description: 'Release notes'
         required: true
         type: string
- 
+      prerelease:
+        description: 'Mark as a pre-release'
+        required: false
+        type: boolean
+        default: false
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
- 
+
 jobs:
- 
-  # ─────────────────────────────────────────────────────────────────────────
-  # macOS build
-  # ─────────────────────────────────────────────────────────────────────────
-  build-macos:
-    runs-on: macos-15
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
- 
-      - name: Install dependencies
-        run: brew install zeromq cppzmq
- 
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: '6.8.2'
-          modules: 'qtserialport qtserialbus'
- 
-      - name: Fix ZMQ paths
-        run: |
-          sed -i '' 's|/opt/homebrew/Cellar/zeromq/[^/]*/include|/opt/homebrew/include|g' MIPS.pro
-          sed -i '' 's|/opt/homebrew/Cellar/zeromq/[^/]*/lib|/opt/homebrew/lib|g' MIPS.pro
-          sed -i '' 's|/opt/homebrew/Cellar/cppzmq/[^/]*/include|/opt/homebrew/include|g' MIPS.pro
- 
-      - name: Create build directory
-        run: |
-          rm -f .qmake.stash
-          mkdir build
- 
-      - name: Fetch Python runtime (Device Scripts compiler)
-        run: tools/python/fetch_python.sh
 
-      - name: Build
-        working-directory: build
-        run: |
-          qmake ../MIPS.pro CONFIG+=release
-          make -j$(sysctl -n hw.ncpu)
-
-      - name: Deploy Qt frameworks
-        working-directory: build
-        run: macdeployqt6 MIPS.app || macdeployqt MIPS.app
- 
-      - name: Sign all libraries and frameworks
-        working-directory: build
-        run: |
-          # Sign every dylib and framework inside the bundle individually
-          # before signing the bundle itself — macOS requires bottom-up signing
-          find MIPS.app -name "*.dylib" | while read f; do
-            codesign --force --sign - "$f"
-          done
-          find MIPS.app -name "*.framework" -type d | while read f; do
-            codesign --force --sign - "$f"
-          done
- 
-      - name: Sign bundled Python runtime
-        run: tools/python/sign_macos_python.sh build/MIPS.app
-
-      - name: Sign app bundle
-        working-directory: build
-        run: |
-          codesign --deep --force --sign - MIPS.app
-          # Verify the signature is valid before packaging
-          codesign --verify --deep --strict MIPS.app
-          echo "Code signing verified successfully"
- 
-      - name: Zip app bundle
-        working-directory: build
-        run: ditto -c -k --keepParent MIPS.app MIPS-macOS-${{ github.event.inputs.version }}.zip
- 
-      - name: Upload macOS artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: MIPS-macOS
-          path: build/MIPS-macOS-${{ github.event.inputs.version }}.zip
- 
   # ─────────────────────────────────────────────────────────────────────────
-  # Windows build
+  # Windows build (same steps as build-windows.yml)
   # ─────────────────────────────────────────────────────────────────────────
   build-windows:
-    runs-on: windows-latest
+    runs-on: windows-2022   # has the VS2019 (v142) build tools
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
- 
-      - name: Setup MSVC compiler
+
+      - name: Setup MSVC compiler (v142 toolset)
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
- 
-      - name: Install Qt
+          toolset: '14.29'
+
+      - name: Install Qt 5.15.2
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.8.2'
-          modules: 'qtserialport qtserialbus'
- 
-      - name: Setup vcpkg
+          version: '5.15.2'
+          arch: 'win64_msvc2019_64'
+
+      - name: Setup vcpkg and build ZeroMQ for Windows 7
+        shell: pwsh
         run: |
           git clone https://github.com/microsoft/vcpkg.git C:/vcpkg
-          C:/vcpkg/bootstrap-vcpkg.bat
-          C:/vcpkg/vcpkg.exe install zeromq:x64-windows
-          C:/vcpkg/vcpkg.exe install cppzmq:x64-windows
- 
+          C:/vcpkg/bootstrap-vcpkg.bat -disableMetrics
+          New-Item -ItemType Directory -Force C:/vcpkg-triplets | Out-Null
+          @(
+            'set(VCPKG_TARGET_ARCHITECTURE x64)'
+            'set(VCPKG_CRT_LINKAGE dynamic)'
+            'set(VCPKG_LIBRARY_LINKAGE dynamic)'
+            'set(VCPKG_PLATFORM_TOOLSET v142)'
+            'set(VCPKG_CMAKE_CONFIGURE_OPTIONS -DZMQ_WIN32_WINNT=0x0601)'
+          ) | Set-Content C:/vcpkg-triplets/x64-windows.cmake
+          C:/vcpkg/vcpkg.exe install zeromq:x64-windows cppzmq:x64-windows --overlay-triplets=C:/vcpkg-triplets
+
       - name: Create build directory
         shell: cmd
         run: |
           if exist .qmake.stash del .qmake.stash
           if not exist build mkdir build
- 
+
       - name: Fetch Python runtime (Device Scripts compiler)
         shell: pwsh
         run: ./tools/python/fetch_python.ps1
@@ -135,7 +77,7 @@ jobs:
           qmake ..\MIPS.pro CONFIG+=release
           nmake
 
-      - name: Deploy Qt frameworks
+      - name: Deploy
         shell: cmd
         working-directory: build
         run: |
@@ -144,41 +86,37 @@ jobs:
           copy release\bossac.exe deploy\
           copy release\gsc.py deploy\
           xcopy /E /I /Y /Q release\python deploy\python
-          windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw deploy\MIPS.exe
+          windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw --compiler-runtime deploy\MIPS.exe
           copy C:\vcpkg\installed\x64-windows\bin\libzmq*.dll deploy\
-          
+
       - name: Zip Windows build
         shell: pwsh
         working-directory: build
         run: |
           Compress-Archive -Path deploy\* `
             -DestinationPath MIPS-Windows-${{ github.event.inputs.version }}.zip
-            
+
+      # Named MIPS-Windows so the unchanged "Sign Windows" workflow finds it.
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: MIPS-Windows
           path: build/MIPS-Windows-${{ github.event.inputs.version }}.zip
- 
+
   # ─────────────────────────────────────────────────────────────────────────
-  # Create GitHub Release with both platform builds attached
+  # Create the GitHub release with the Windows build attached
   # ─────────────────────────────────────────────────────────────────────────
   create-release:
-    needs: [build-macos, build-windows]
+    needs: [build-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Download macOS artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: MIPS-macOS
- 
       - name: Download Windows artifact
         uses: actions/download-artifact@v4
         with:
           name: MIPS-Windows
- 
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -186,9 +124,8 @@ jobs:
           # Create the tag on the commit that was built. Without this a new tag
           # goes on the default branch (main), even for a dev build.
           target_commitish: ${{ github.sha }}
-          name: MIPS ${{ github.event.inputs.version }}
+          name: MIPS ${{ github.event.inputs.version }} (Windows 7 / Qt 5)
           body: ${{ github.event.inputs.release_notes }}
+          prerelease: ${{ github.event.inputs.prerelease == 'true' }}
           files: |
-            MIPS-macOS-${{ github.event.inputs.version }}.zip
             MIPS-Windows-${{ github.event.inputs.version }}.zip
- 

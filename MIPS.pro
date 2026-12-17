@@ -12,7 +12,7 @@ lessThan(QT_MAJOR_VERSION, 6):    QT += qml
 #greaterThan(QT_MAJOR_VERSION, 5): QT += core5compat
 greaterThan(QT_MAJOR_VERSION, 5): QT += qml
 QT       += serialbus serialport widgets
-APP_VERSION = 2.25-dev
+APP_VERSION = 2.25-qt5
 DEFINES += APP_VERSION=\\\"$$APP_VERSION\\\"
 # Development builds find gsc.py (the Device Scripts compiler) in the source tree.
 DEFINES += GSC_SOURCE_DIR=\\\"$$PWD/tools/gsc\\\"
