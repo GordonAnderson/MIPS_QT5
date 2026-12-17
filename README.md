@@ -1,12 +1,44 @@
-# MIPS QT6
+# MIPS QT5
 
-**Host application for the MIPS modular instrument control platform.**
+**Host application for the MIPS modular instrument control platform —
+Qt 5.15 build for Windows 7 and older Windows 10.**
+
+> **Why this repository exists.** The main MIPS host application,
+> [MIPS_QT6](https://github.com/GordonAnderson/MIPS_QT6), is built with Qt 6,
+> which requires Windows 10 version 1809 or later. Some MIPS systems are
+> still run from computers with **Windows 7 SP1 (64-bit)** or **Windows 10
+> versions older than 1809**. MIPS_QT5 is a copy of MIPS_QT6 ported to
+> **Qt 5.15**, the last Qt release that supports those systems.
+>
+> - **On Windows 10 (1809 or later), Windows 11 or macOS, use
+>   [MIPS_QT6](https://github.com/GordonAnderson/MIPS_QT6/releases).** It is the
+>   actively developed version.
+> - **Use MIPS_QT5 only on older Windows machines** that cannot run the Qt 6
+>   build.
+>
+> The two repositories are maintained separately and may drift apart over
+> time; fixes are carried over from MIPS_QT6 as needed.
+
+## Current release
+
+**[V2.25-qt5](https://github.com/GordonAnderson/MIPS_QT5/releases/tag/V2.25-qt5)**
+(pre-release, field test) — MIPS host application 2.25 built with Qt 5.15.2
+for Windows 7 SP1 x64 and pre-1809 Windows 10, from the MIPS_QT6 2.25
+development code (`dev` branch, December 2026). The Help → About box shows
+version **2.25-qt5**.
+
+This build is **not code-signed**, so Windows shows an "unknown publisher" or
+SmartScreen warning the first time it runs (see Installation below).
+
+---
+
+## About MIPS
 
 MIPS (Module Intelligent Power Supplies) controllers are used in scientific
 instruments — particularly mass spectrometry and ion mobility systems — to
 generate and control high-voltage DC bias outputs, RF drive signals,
 traveling-wave ion guides, FAIMS separation fields, and precisely timed pulse
-sequences. This Qt 6 desktop application is the primary interface between a
+sequences. This desktop application is the primary interface between a
 host computer and one or more MIPS controllers.
 
 ---
@@ -55,12 +87,13 @@ host computer and one or more MIPS controllers.
 
 | | |
 |---|---|
-| **Qt** | 6.8.2 (Qt 6.7 or later; QCheckBox::checkStateChanged is used) |
-| **IDE** | Qt Creator 13.0.2 recommended |
-| **Compiler (macOS)** | Xcode Clang ≥ 14, Apple Silicon or Intel |
-| **Compiler (Windows)** | MSVC 2019/2022 or MinGW 11.2+ |
-| **Qt modules** | Core, Widgets, SerialPort, Network, PrintSupport, QML |
-| **Required** | ZeroMQ + cppzmq (the `mips.ZMQ()` scripting interface is always built) |
+| **Qt** | 5.15.2 (Qt 5.15 required; the Qt 6 build is in MIPS_QT6) |
+| **IDE** | Qt Creator with a Qt 5.15.2 kit |
+| **Compiler (Windows)** | MSVC 2019 (v142 toolset, `msvc2019_64` kit) — what Qt 5.15.2 is built with |
+| **Compiler (macOS, test builds only)** | Xcode Clang, **x86_64** (Qt 5.15.2 for macOS is Intel-only; runs under Rosetta on Apple Silicon) |
+| **Qt modules** | Core, Widgets, SerialPort, SerialBus, Network, PrintSupport, QML |
+| **Required** | ZeroMQ + cppzmq (the `mips.ZMQ()` scripting interface is always built); on Windows, built for Windows 7 (`ZMQ_WIN32_WINNT=0x0601`) |
+| **Device Scripts compiler** | Python 3.8.10 embeddable package on Windows (the last Python that runs on Windows 7), fetched by `tools/python/fetch_python.ps1` |
 
 ---
 
@@ -69,15 +102,15 @@ host computer and one or more MIPS controllers.
 ### Clone
 
 ```bash
-git clone https://github.com/GordonAnderson/MIPS_QT6.git
-cd MIPS_QT6
+git clone https://github.com/GordonAnderson/MIPS_QT5.git
+cd MIPS_QT5
 ```
 
 ### Qt Creator (recommended)
 
 1. Open Qt Creator → **File → Open File or Project**
 2. Select `MIPS.pro`
-3. Choose a Qt 6.8 kit for your platform and click **Configure Project**
+3. Choose a Qt 5.15.2 kit for your platform and click **Configure Project**
 4. Press **Cmd+B** (macOS) or **Ctrl+B** (Windows/Linux) to build
 
 ### Command line (qmake)
@@ -102,27 +135,43 @@ make -j$(nproc)
 The `mips.ZMQ()` scripting interface requires ZeroMQ and cppzmq:
 
 ```bash
-# macOS
-brew install zmq cppzmq
+# macOS (Intel Homebrew in /usr/local, to match the x86_64 Qt 5.15.2 kit)
+arch -x86_64 /usr/local/bin/brew install zeromq cppzmq
 
-# Windows
-vcpkg install cppzmq
+# Windows (see .github/workflows/build-windows.yml for the Windows 7 triplet)
+vcpkg install zeromq:x64-windows cppzmq:x64-windows
 ```
 
 The `MIPS.pro` already contains the correct `INCLUDEPATH` and `LIBS` entries
 for both platforms — just install the libraries and rebuild.
 
+### Windows builds on GitHub Actions
+
+- **Build Windows (Qt 5.15 / Windows 7)** — test build; the result is the
+  `MIPS-Windows-Qt5` artifact.
+- **Release** — builds the same way and creates a GitHub release (with a
+  pre-release option) containing `MIPS-Windows-<version>.zip`.
+
 ---
 
 ## Installation (pre-built)
 
-Pre-built binaries and install files are available on the
+Pre-built Windows 7 / older Windows 10 builds are on the
+**[MIPS_QT5 releases page](https://github.com/GordonAnderson/MIPS_QT5/releases)**.
+For current Windows and macOS, use the
 **[MIPS_QT6 releases page](https://github.com/GordonAnderson/MIPS_QT6/releases)**.
 Documentation is available at [www.GAACustom.com](https://www.gaacustom.com).
 
-**macOS:** Copy `MIPS.app` to your Applications folder and double-click to launch.
+**Windows 7 SP1 x64 / Windows 10 before 1809:**
 
-**Windows:** Copy the MIPS folder to any location on your PC and run `MIPS.exe` — no installer required.
+1. Download `MIPS-Windows-<version>.zip` from the releases page.
+2. Right-click the zip → **Properties** → **Unblock** (the build is not
+   code-signed), then unzip it to any folder, e.g. `C:\MIPS`.
+3. Run `vc_redist.x64.exe` once to install the Microsoft Visual C++ runtime.
+   On Windows 7 this needs Service Pack 1 and the Universal C Runtime update
+   (KB2999226), which a fully updated Windows 7 already has.
+4. Run `MIPS.exe` — no installer required. On Windows 10, if SmartScreen says
+   "Windows protected your PC", choose **More info → Run anyway**.
 
 ---
 
@@ -164,7 +213,10 @@ conventions, and the step-by-step checklist for adding a new hardware module.
 
 **Quick summary of conventions used in this codebase:**
 
-- C++17, Qt 6 modern connect syntax throughout — no `SIGNAL`/`SLOT` macros
+- C++17, modern connect syntax — no `SIGNAL`/`SLOT` macros in new code
+- Qt 5 differences: use `QOverload<int>::of(&QComboBox::currentIndexChanged)`
+  (overloaded in Qt 5) and `QCheckBox::stateChanged(int)` (Qt 5 has no
+  `checkStateChanged`)
 - `returnPressed` not `editingFinished` for user-entry line edits
 - `nullptr` not `NULL`
 - GAA-style file header block on every source file (see any `.cpp` for the template)
@@ -185,12 +237,22 @@ the full bug report checklist.
 
 ## Project Status
 
-MIPS QT6 is in **active development**. The codebase has undergone a full
-refactoring to Qt 6.7.1 with modern C++ conventions throughout, and new
-features continue to be added with each release. See [`Revision.md`](Revision.md)
-for the full change history going back to v1.0 (July 2015).
+MIPS QT5 is a **compatibility build** for older Windows. New features are
+developed in [MIPS_QT6](https://github.com/GordonAnderson/MIPS_QT6) and carried
+over to this repository when needed. See [`Revision.md`](Revision.md) for the
+full change history going back to v1.0 (July 2015).
 
-Current version: **2.25**
+Current version: **2.25-qt5** (based on MIPS_QT6 2.25-dev)
+
+Changes from MIPS_QT6 for Qt 5.15:
+
+- Built with qmake (`MIPS.pro`); the Qt 6 `CMakeLists.txt` is not used
+- Scripting uses `QJSEngine` from the Qt 5 QML module
+- Qt 6-only APIs replaced with their Qt 5 equivalents (combo box / process
+  signal overloads, check box `stateChanged`, mouse event positions, Modbus
+  `QModbusRtuSerialMaster`)
+- Windows: VS2019 toolset, ZeroMQ built for Windows 7, Python 3.8.10 for the
+  Device Scripts compiler
 
 We warmly welcome community partners who would like to contribute — whether
 that's adding support for new hardware modules, improving the scripting API,
