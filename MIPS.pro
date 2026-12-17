@@ -133,16 +133,16 @@ FORMS    += mips.ui \
     plot.ui
 RESOURCES += \
     files.qrc
-#QMAKE_APPLE_DEVICE_ARCHS = x86_64 arm64
-QMAKE_APPLE_DEVICE_ARCHS = arm64
+# Qt 5.15.2's macOS build is Intel-only, so the Qt5 app is x86_64 (runs under Rosetta).
+QMAKE_APPLE_DEVICE_ARCHS = x86_64
 
-# macOS Homebrew paths
+# macOS: ZeroMQ from the Intel (x86_64) Homebrew in /usr/local, to match Qt 5.15.2.
+# One-time setup: arch -x86_64 /usr/local/bin/brew install zeromq
 macx {
-    INCLUDEPATH += /opt/homebrew/include
-    LIBS += -L/opt/homebrew/lib -lzmq
+    INCLUDEPATH += /usr/local/include
+    LIBS += -L/usr/local/lib -lzmq
     QMAKE_TARGET_BUNDLE_PREFIX = com.gaacustom
     QMAKE_BUNDLE = MIPS
-    QMAKE_CXXFLAGS += -include arm_acle.h
     # AGL was removed in the macOS 26 SDK; Qt 6.8.2's mkspec still requests it
     QMAKE_LIBS_OPENGL = -framework OpenGL
 }
