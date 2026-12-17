@@ -155,7 +155,7 @@ DeviceScriptDialog::DeviceScriptDialog(QWidget *parent, const QList<Comms *> *sy
     layout->addWidget(logView_, 1);
 
     connect(refreshButton_,  &QPushButton::clicked, this, &DeviceScriptDialog::refreshSystems);
-    connect(systemCombo_,    &QComboBox::currentIndexChanged, this, [this](int) { onSystemChanged(); });
+    connect(systemCombo_,    QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) { onSystemChanged(); });
     connect(newButton_,      &QPushButton::clicked, this, &DeviceScriptDialog::newScript);
     connect(openButton_,     &QPushButton::clicked, this, &DeviceScriptDialog::openScript);
     connect(saveButton_,     &QPushButton::clicked, this, &DeviceScriptDialog::saveScript);

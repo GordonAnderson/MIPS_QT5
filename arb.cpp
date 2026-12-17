@@ -87,8 +87,8 @@ ARB::ARB(Ui::MIPS *w, Comms *c)
     connect(aui->pbARBtwaveUpdate,      &QPushButton::pressed,              this, &ARB::ARBupdate);
     connect(aui->pbEditARBwf,           &QPushButton::pressed,              this, &ARB::EditARBwaveform);
     connect(aui->tabARB,                &QTabWidget::currentChanged,        this, &ARB::ARBtabSelected);
-    connect(aui->comboSWFTYP,           &QComboBox::currentIndexChanged,    this, &ARB::ARBtypeSelected);
-    connect(aui->comboARBmodule,        &QComboBox::currentIndexChanged,    this, &ARB::ARBmoduleSelected);
+    connect(aui->comboSWFTYP,           QOverload<int>::of(&QComboBox::currentIndexChanged),    this, &ARB::ARBtypeSelected);
+    connect(aui->comboARBmodule,        QOverload<int>::of(&QComboBox::currentIndexChanged),    this, &ARB::ARBmoduleSelected);
     connect(aui->rbSWFDIR_FWD,         &QRadioButton::clicked,             this, &ARB::rbTWfwd);
     connect(aui->rbSWFDIR_REV,         &QRadioButton::clicked,             this, &ARB::rbTWrev);
     // Compressor controls
@@ -569,7 +569,7 @@ void ARBchannel::Show(void)
             connect(le, &QLineEdit::editingFinished, this, &ARBchannel::leChange);
         }
     }
-    connect(Waveform,     &QComboBox::currentIndexChanged,  this, &ARBchannel::wfChange);
+    connect(Waveform,     QOverload<int>::of(&QComboBox::currentIndexChanged),  this, &ARBchannel::wfChange);
     connect(EditWaveform, &QPushButton::pressed,            this, &ARBchannel::wfEdit);
     connect(SWFDIR_FWD,   &QRadioButton::clicked,           this, &ARBchannel::rbChange);
     connect(SWFDIR_REV,   &QRadioButton::clicked,           this, &ARBchannel::rbChange);

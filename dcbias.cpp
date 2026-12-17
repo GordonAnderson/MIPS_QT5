@@ -765,14 +765,14 @@ DCBenable::DCBenable(QWidget *parent, QString name, QString MIPSname, int x, int
 }
 
 // Show — creates the enable frame with a labelled QCheckBox, installs drag
-// support, and connects checkStateChanged to DCBenaChange.
+// support, and connects stateChanged to DCBenaChange.
 void DCBenable::Show(void)
 {
     frmDCBena = new QFrame(p);       frmDCBena->setGeometry(X, Y, 170, 21);
     DCBena    = new QCheckBox(frmDCBena); DCBena->setGeometry(0, 0, 170, 21);
     DCBena->setText(Title);
     DCBena->setToolTip("Enables all DC bias channels on " + MIPSnm);
-    connect(DCBena, SIGNAL(checkStateChanged(Qt::CheckState)), this, SLOT(DCBenaChange()));
+    connect(DCBena, SIGNAL(stateChanged(int)), this, SLOT(DCBenaChange()));
     frmDCBena->installEventFilter(this);
     frmDCBena->setMouseTracking(true);
     DCBena->installEventFilter(this);
@@ -823,8 +823,8 @@ bool DCBenable::SetValues(QString strVals)
         return true;
     }
     DCBena->setChecked(resList[1].contains("ON"));
-    if(resList[1].contains("ON")) emit DCBena->checkStateChanged(Qt::Checked);
-    else                          emit DCBena->checkStateChanged(Qt::Unchecked);
+    if(resList[1].contains("ON")) emit DCBena->stateChanged(Qt::Checked);
+    else                          emit DCBena->stateChanged(Qt::Unchecked);
     return true;
 }
 
@@ -850,8 +850,8 @@ QString DCBenable::ProcessCommand(QString cmd)
         if(resList[1] == "ON")       DCBena->setChecked(true);
         else if(resList[1] == "OFF") DCBena->setChecked(false);
         else return "?";
-        if(resList[1] == "ON") emit DCBena->checkStateChanged(Qt::Checked);
-        else                   emit DCBena->checkStateChanged(Qt::Unchecked);
+        if(resList[1] == "ON") emit DCBena->stateChanged(Qt::Checked);
+        else                   emit DCBena->stateChanged(Qt::Unchecked);
         return "";
     }
     return "?";
@@ -890,7 +890,7 @@ void DCBenable::Shutdown(void)
     isShutdown        = true;
     activeEnableState = DCBena->checkState();
     DCBena->setChecked(false);
-    emit DCBena->checkStateChanged(Qt::Unchecked);
+    emit DCBena->stateChanged(Qt::Unchecked);
 }
 
 void DCBenable::Restore(void)
@@ -898,5 +898,5 @@ void DCBenable::Restore(void)
     if(!isShutdown) return;
     isShutdown = false;
     DCBena->setChecked(activeEnableState);
-    emit DCBena->checkStateChanged(Qt::Checked);
+    emit DCBena->stateChanged(Qt::Checked);
 }

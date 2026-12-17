@@ -7,13 +7,13 @@
 // Modbus RTU interface classes for the MIPS host application.
 //
 // Provides two classes:
-//   ModBus     — owns the QModbusRtuSerialClient connection. Created once per
+//   ModBus     — owns the QModbusRtuSerialMaster connection. Created once per
 //                control panel via the ModBus config command and shared by all
 //                ModChannel instances on that panel.
 //   ModChannel — a single read/write channel widget backed by a ModBus instance.
 //                Placed on a control panel via the ModChannel config command.
 //
-// Depends on:  Qt Modbus (QModbusRtuSerialClient)
+// Depends on:  Qt Modbus (QModbusRtuSerialMaster)
 // Author:      Gordon Anderson, GAA Custom Electronics, LLC
 // Revised:     March 2026 — documented for host app v2.22
 //
@@ -21,11 +21,11 @@
 // =============================================================================
 
 #include <QLineEdit>
-#include <QModbusRtuSerialClient>
+#include <QModbusRtuSerialMaster>
 #include <QStandardItemModel>
 #include <QLabel>
 
-// ModBus — owns a single QModbusRtuSerialClient connection.
+// ModBus — owns a single QModbusRtuSerialMaster connection.
 // One instance is created per control panel and shared across all ModChannel
 // widgets on that panel.
 class ModBus : public QWidget
@@ -34,7 +34,7 @@ class ModBus : public QWidget
 public:
     ModBus(QString Port, QString Baud, QString Parity);
     ~ModBus();
-    QModbusRtuSerialClient  modbusDevice;
+    QModbusRtuSerialMaster  modbusDevice;
     QString Status;
 };
 

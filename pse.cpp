@@ -230,7 +230,7 @@ void pseDialog::on_pbInsert_pressed()
     if(CurrentIndex >= p->size() - 1) deltaT = PSG_DEFAULT_DELTA_T;
     else deltaT = ((*p)[CurrentIndex + 1]->TimePoint - point->TimePoint) / 2;
     it++;
-    p->insert((QList<psgPoint*>::const_iterator)it, point);
+    p->insert(it, point);
     CurrentIndex++;
     activePoint          = point;
     point->TimePoint     = ctime + deltaT;
@@ -255,7 +255,7 @@ void pseDialog::on_pbDelete_pressed()
         return;
     }
     for(it = p->begin(); it != p->end(); ++it) if(*it == activePoint) break;
-    itnext      = p->erase((QList<psgPoint*>::const_iterator)it);
+    itnext      = p->erase(it);
     activePoint = *itnext;
     CurrentIndex = 0;
     for(it = p->begin(); it != p->end(); ++it, ++CurrentIndex) if(*it == activePoint) break;

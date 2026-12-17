@@ -23,6 +23,7 @@
 // =============================================================================
 #include "properties.h"
 #include "ui_properties.h"
+#include <QTextStream>
 
 // Define the pointer (it starts as null)
 Properties *pProps = nullptr;

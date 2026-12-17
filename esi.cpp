@@ -58,7 +58,7 @@ void ESI::Show(void)
 
     connect(ESIsp,  &QLineEdit::returnPressed,          this, [this]() {ESIsp->setModified(true);});
     connect(ESIsp,  &QLineEdit::editingFinished,        this, &ESI::ESIChange);
-    connect(ESIena, &QCheckBox::checkStateChanged,      this, &ESI::ESIenaChange);
+    connect(ESIena, &QCheckBox::stateChanged,      this, &ESI::ESIenaChange);
 
     frmESI->installEventFilter(this);
     frmESI->setMouseTracking(true);
@@ -117,8 +117,8 @@ bool ESI::SetValues(QString strVals)
     else
     {
         ESIena->setChecked(resList[1].contains("ON"));
-        if (resList[1].contains("ON")) emit ESIena->checkStateChanged(Qt::Checked);
-        else                           emit ESIena->checkStateChanged(Qt::Unchecked);
+        if (resList[1].contains("ON")) emit ESIena->stateChanged(Qt::Checked);
+        else                           emit ESIena->stateChanged(Qt::Unchecked);
     }
     ESIsp->setText(resList[2]);
     ESIsp->setModified(true);
@@ -164,8 +164,8 @@ QString ESI::ProcessCommand(QString cmd)
             if      (resList[1] == "ON")  ESIena->setChecked(true);
             else if (resList[1] == "OFF") ESIena->setChecked(false);
             else return "?";
-            if (resList[1] == "ON") emit ESIena->checkStateChanged(Qt::Checked);
-            else                    emit ESIena->checkStateChanged(Qt::Unchecked);
+            if (resList[1] == "ON") emit ESIena->stateChanged(Qt::Checked);
+            else                    emit ESIena->stateChanged(Qt::Unchecked);
             return "";
         }
     }
@@ -228,7 +228,7 @@ void ESI::Shutdown(void)
     isShutdown        = true;
     activeEnableState = ESIena->checkState();
     ESIena->setChecked(false);
-    emit ESIena->checkStateChanged(Qt::Unchecked);
+    emit ESIena->stateChanged(Qt::Unchecked);
 }
 
 // Restore — re-applies the enable state that was saved by Shutdown().
@@ -237,5 +237,5 @@ void ESI::Restore(void)
     if (!isShutdown) return;
     isShutdown = false;
     ESIena->setChecked(activeEnableState);
-    emit ESIena->checkStateChanged(Qt::Unchecked);
+    emit ESIena->stateChanged(Qt::Unchecked);
 }

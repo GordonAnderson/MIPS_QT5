@@ -129,7 +129,7 @@ void Ccontrol::Show(void)
         chkBox = new QCheckBox(frmCc);
         chkBox->setGeometry(0, 0, 200, 21);
         chkBox->setText(Title);
-        connect(chkBox, &QCheckBox::checkStateChanged, this, &Ccontrol::chkBoxStateChanged);
+        connect(chkBox, &QCheckBox::stateChanged, this, [this](int s){ chkBoxStateChanged(static_cast<Qt::CheckState>(s)); });
     }
     if (Ctype == "Button")
     {
@@ -148,7 +148,7 @@ void Ccontrol::Show(void)
         comboBox->setGeometry(70, 0, 70, 21);
         labels[1] = new QLabel(UnitsText, frmCc);
         labels[1]->setGeometry(150, 0, 30, 16);
-        connect(comboBox, &QComboBox::currentIndexChanged, this, &Ccontrol::comboBoxChanged);
+        connect(comboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &Ccontrol::comboBoxChanged);
     }
     if (frmCc != nullptr)
     {

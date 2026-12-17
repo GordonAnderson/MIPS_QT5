@@ -211,7 +211,7 @@ void MIPS::FindAllMIPSsystems(void)
 {
     Comms *cp;
 
-    disconnect(ui->comboSystems, &QComboBox::currentIndexChanged, nullptr, nullptr);
+    disconnect(ui->comboSystems, QOverload<int>::of(&QComboBox::currentIndexChanged), nullptr, nullptr);
 
     // FIX: delete heap-allocated Comms objects from any previous search before clearing
     // Only delete entries that were heap-allocated (not the member-owned comms pointer).
@@ -316,7 +316,7 @@ void MIPS::FindMIPSandConnect(void)
         console->setLocalEchoEnabled(settings->settings().localEchoEnabled);
         ui->lblMIPSconnectionNotes->setHidden(true);
         MIPSsetup();
-        connect(ui->comboSystems, &QComboBox::currentIndexChanged, this, [this](int){ UpdateSystem(); });
+        connect(ui->comboSystems, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int){ UpdateSystem(); });
     }
     else ui->statusBar->showMessage(tr("Can't find MIPS system!"));
     return;

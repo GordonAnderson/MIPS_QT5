@@ -26,6 +26,7 @@
 #include <QSerialPort>
 #include <QtSerialPort/QtSerialPort>
 #include <QStringView>
+#include <QHostAddress>
 #include <qeventloop.h>
 #include "comms.h"
 #include "quadscanreader.h"

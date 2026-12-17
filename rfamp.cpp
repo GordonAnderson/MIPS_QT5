@@ -422,9 +422,9 @@ void RFamp::Shutdown(void)
     isShutdown        = true;
     activeEnableState = ui->chkSRFAENA_ON_OFF->checkState();
     ui->chkSRFAENA_ON_OFF->setChecked(false);
-    emit ui->chkSRFAENA_ON_OFF->checkStateChanged(Qt::Unchecked);
+    emit ui->chkSRFAENA_ON_OFF->stateChanged(Qt::Unchecked);
     ui->chkSDCPWR_ON_OFF->setChecked(false);
-    emit ui->chkSDCPWR_ON_OFF->checkStateChanged(Qt::Unchecked);
+    emit ui->chkSDCPWR_ON_OFF->stateChanged(Qt::Unchecked);
 }
 
 // -----------------------------------------------------------------------------
@@ -435,7 +435,7 @@ void RFamp::Restore(void)
     if(!isShutdown) return;
     isShutdown = false;
     ui->chkSRFAENA_ON_OFF->setChecked(activeEnableState);
-    emit ui->chkSRFAENA_ON_OFF->checkStateChanged(activeEnableState ? Qt::Checked : Qt::Unchecked);
+    emit ui->chkSRFAENA_ON_OFF->stateChanged(activeEnableState ? Qt::Checked : Qt::Unchecked);
     ui->chkSDCPWR_ON_OFF->setChecked(true);
-    emit ui->chkSDCPWR_ON_OFF->checkStateChanged(Qt::Checked);
+    emit ui->chkSDCPWR_ON_OFF->stateChanged(Qt::Checked);
 }
