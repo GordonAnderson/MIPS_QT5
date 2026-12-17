@@ -11,17 +11,19 @@ $v = @{}
 Get-Content (Join-Path $here 'versions.txt') | ForEach-Object {
     if ($_ -match '^\s*([A-Z0-9_]+)\s*=\s*(\S+)\s*$') { $v[$Matches[1]] = $Matches[2] }
 }
+# MIPS_QT5: Windows has its own version (3.8.10 for Windows 7); fall back to PY_VERSION.
+$pyver = if ($v.PY_WINDOWS_VERSION) { $v.PY_WINDOWS_VERSION } else { $v.PY_VERSION }
 $dest  = Join-Path $here 'windows'
-$stamp = "$($v.PY_VERSION)-embed"
+$stamp = "$pyver-embed"
 $stampFile = Join-Path $dest '.version'
 if ((Test-Path (Join-Path $dest 'python\python.exe')) -and (Test-Path $stampFile) -and
     ((Get-Content $stampFile -Raw).Trim() -eq $stamp)) {
-    Write-Host "Python $($v.PY_VERSION) is already in $dest\python"
+    Write-Host "Python $pyver is already in $dest\python"
     exit 0
 }
 
-$name = "python-$($v.PY_VERSION)-embed-amd64.zip"
-$url  = "https://www.python.org/ftp/python/$($v.PY_VERSION)/$name"
+$name = "python-$pyver-embed-amd64.zip"
+$url  = "https://www.python.org/ftp/python/$pyver/$name"
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("gscpython-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
 try {
@@ -38,7 +40,7 @@ try {
     Expand-Archive -Path $zip -DestinationPath $x
 
     # The compiler must work before it is shipped.
-    & (Join-Path $x 'python.exe') -I -B -c "import argparse, difflib, json, re, struct, sys, time; assert sys.version_info >= (3, 9)"
+    & (Join-Path $x 'python.exe') -I -B -c "import argparse, difflib, json, re, struct, sys, time; assert sys.version_info >= (3, 8)"
     if ($LASTEXITCODE -ne 0) { throw "the downloaded Python does not run" }
 
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
@@ -46,7 +48,7 @@ try {
     if (Test-Path $target) { Remove-Item -Recurse -Force $target }
     Move-Item $x $target
     Set-Content -Path $stampFile -Value $stamp
-    Write-Host "Python $($v.PY_VERSION) is in $target"
+    Write-Host "Python $pyver is in $target"
 }
 finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue

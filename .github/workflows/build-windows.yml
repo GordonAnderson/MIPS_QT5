@@ -1,4 +1,9 @@
-name: Build Windows
+name: Build Windows (Qt 5.15 / Windows 7)
+
+# MIPS_QT5: Qt 5.15.2 build for Windows 7 SP1 x64 and Windows 10 before 1809.
+# Differences from the MIPS_QT6 workflow: Qt 5.15.2 msvc2019_64, the VS2019
+# (v142) toolset Qt 5.15.2 was built with, ZeroMQ built for Windows 7, and
+# Python 3.8 (the last Python that runs on Windows 7).
 
 on:
   workflow_dispatch:  # only runs when manually triggered
@@ -8,29 +13,43 @@ env:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022   # has the VS2019 (v142) build tools
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup MSVC compiler
+      - name: Setup MSVC compiler (v142 toolset)
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+          toolset: '14.29'
 
-      - name: Install Qt
+      - name: Install Qt 5.15.2
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.7.1'
-          modules: 'qtserialport qtserialbus'
+          version: '5.15.2'
+          arch: 'win64_msvc2019_64'
+          # serialport, serialbus and qml are in the 5.15.2 base package
 
-      - name: Setup vcpkg
+      - name: Setup vcpkg and build ZeroMQ for Windows 7
+        shell: pwsh
         run: |
           git clone https://github.com/microsoft/vcpkg.git C:/vcpkg
-          C:/vcpkg/bootstrap-vcpkg.bat
-          C:/vcpkg/vcpkg.exe install zeromq:x64-windows
-          C:/vcpkg/vcpkg.exe install cppzmq:x64-windows
+          C:/vcpkg/bootstrap-vcpkg.bat -disableMetrics
+          # Overlay the standard x64-windows triplet (so MIPS.pro's
+          # C:/vcpkg/installed/x64-windows paths still apply) with the v142
+          # toolset and _WIN32_WINNT = Windows 7. Without ZMQ_WIN32_WINNT,
+          # libzmq targets the build machine's Windows version.
+          New-Item -ItemType Directory -Force C:/vcpkg-triplets | Out-Null
+          @(
+            'set(VCPKG_TARGET_ARCHITECTURE x64)'
+            'set(VCPKG_CRT_LINKAGE dynamic)'
+            'set(VCPKG_LIBRARY_LINKAGE dynamic)'
+            'set(VCPKG_PLATFORM_TOOLSET v142)'
+            'set(VCPKG_CMAKE_CONFIGURE_OPTIONS -DZMQ_WIN32_WINNT=0x0601)'
+          ) | Set-Content C:/vcpkg-triplets/x64-windows.cmake
+          C:/vcpkg/vcpkg.exe install zeromq:x64-windows cppzmq:x64-windows --overlay-triplets=C:/vcpkg-triplets
 
       - name: Create build directory
         shell: cmd
@@ -49,14 +68,21 @@ jobs:
           qmake ..\MIPS.pro CONFIG+=release
           nmake
 
-      - name: Deploy Qt frameworks
+      - name: Deploy
         shell: cmd
         working-directory: build
         run: |
-          windeployqt release\MIPS.exe
+          mkdir deploy
+          copy release\MIPS.exe deploy\
+          copy release\bossac.exe deploy\
+          copy release\gsc.py deploy\
+          xcopy /E /I /Y /Q release\python deploy\python
+          windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw --compiler-runtime deploy\MIPS.exe
+          copy C:\vcpkg\installed\x64-windows\bin\libzmq*.dll deploy\
+          dir deploy
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MIPS-Windows
-          path: build/release/
+          name: MIPS-Windows-Qt5
+          path: build/deploy/
