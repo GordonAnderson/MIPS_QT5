@@ -31,6 +31,7 @@
 #include "adc.h"
 #include "controlpanel.h"
 #include "scriptingconsole.h"
+#include "devicescriptdialog.h"
 #include "properties.h"
 #include "aboutdialog.h"
 
@@ -116,6 +117,7 @@ MIPS::MIPS(QWidget *parent, QString CPfilename) :
     ui->actionSelect->setEnabled(true);
     ui->menuTerminal->setEnabled(false);
     ui->actionScripting->setEnabled(true);
+    ui->actionDeviceScripts->setEnabled(true);
 
     connect(ui->actionProperties, &QAction::triggered, this, &MIPS::DisplayProperties);
     connect(ui->actionOpen, &QAction::triggered, this, &MIPS::loadSettings);
@@ -126,7 +128,9 @@ MIPS::MIPS(QWidget *parent, QString CPfilename) :
     connect(ui->actionHelp, &QAction::triggered, this, &MIPS::GeneralHelp);
     connect(ui->tabMIPS, &QTabWidget::currentChanged, this, [this](int){ tabSelected(); });
     connect(ui->pbConnect, &QPushButton::pressed, this, &MIPS::MIPSconnect);
-    connect(ui->pbSearchandConnect, &QPushButton::pressed, this, &MIPS::MIPSsearch);
+    // clicked, not pressed: the search calls setDown(false) while the button may still be held, and
+    // pressed is sent again if the mouse then moves, which started a second search
+    connect(ui->pbSearchandConnect, &QPushButton::clicked, this, &MIPS::MIPSsearch);
     connect(ui->pbDisconnect, &QPushButton::pressed, this, &MIPS::MIPSdisconnect);
     connect(pollTimer, &QTimer::timeout, this, &MIPS::pollLoop);
     connect(ui->actionAbout, &QAction::triggered, this, &MIPS::DisplayAboutMessage);
@@ -141,9 +145,11 @@ MIPS::MIPS(QWidget *parent, QString CPfilename) :
     connect(ui->actionARB_upload, &QAction::triggered, this, &MIPS::ARBupload);
     connect(ui->actionSelect, &QAction::triggered, this, [this](){ SelectCP(); });
     connect(ui->actionScripting, &QAction::triggered, this, &MIPS::slotScripting);
+    connect(ui->actionDeviceScripts, &QAction::triggered, this, &MIPS::slotDeviceScripts);
     connect(ui->statusBar, &QStatusBar::messageChanged, this, &MIPS::slotLogStatusBarMessage);
 
     ui->comboMIPSnetNames->installEventFilter(new DeleteHighlightedItemWhenShiftDelPressedEventFilter);
+    ui->comboMIPSnetNames->setToolTip("Host name or IP address of a network MIPS system, optionally followed by :port\n(default port 2015), e.g. MIPS-A, 192.168.1.50 or 192.168.1.50:2016");
     // Sets the polling loop interval and starts the timer
     if(properties != nullptr) pollTimer->start(1000 * properties->UpdateSecs);
     else pollTimer->start(1000);
@@ -473,12 +479,19 @@ void MIPS::saveSettings(void)
  * Timer slot: on first call handles auto-connect and auto-load; thereafter drives
  * per-tab polling and control-panel updates.
  */
+extern bool MIPSsearchActive;   // connection.cpp, set while MIPSsearch() runs
+
 void MIPS::pollLoop(void)
 {
     static  bool firstCall = true;
 
+    // A search is in progress (this timer fires inside its processEvents() calls): the systems
+    // list is being rebuilt, so leave the connections alone until it finishes.
+    if(MIPSsearchActive) return;
     if(firstCall)
     {
+        // Clear firstCall before searching, the search runs this timer again via processEvents()
+        firstCall = false;
         if(properties->AutoConnect) MIPSsearch();
         if(Systems.count() >= properties->MinMIPS)
         {
@@ -733,6 +746,19 @@ void MIPS::slotScripting(void)
 {
     if(!scriptconsole) scriptconsole = new ScriptingConsole(this,properties);
     scriptconsole->show();
+}
+
+/*! \brief MIPS::slotDeviceScripts
+ * Opens the Device Scripts dialog: loads compiled GAACE_Script programs into
+ * script slots on the connected systems (the scripts run on the device, unlike
+ * the JavaScript console above). The dialog is given the Systems list itself,
+ * not copies of its Comms pointers, because the list is rebuilt on a search.
+ */
+void MIPS::slotDeviceScripts(void)
+{
+    if(!deviceScripts) deviceScripts = new DeviceScriptDialog(this, &Systems, properties);
+    deviceScripts->show();
+    deviceScripts->raise();
 }
 
 // Returns a pointer to the comm port for the MIPS system defined my its name.

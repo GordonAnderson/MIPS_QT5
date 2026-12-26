@@ -45,7 +45,7 @@ cmdlineapp::cmdlineapp(QWidget *parent) :
 
     connect(&process, &QProcess::readyReadStandardOutput, this, &cmdlineapp::readProcessOutput);
     connect(&process, &QProcess::readyReadStandardError,  this, &cmdlineapp::readProcessOutput);
-    connect(&process, &QProcess::finished, this, &cmdlineapp::AppFinished);
+    connect(&process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, &cmdlineapp::AppFinished);
 
     connect(ui->leCommand, &QLineEdit::returnPressed, this, &cmdlineapp::readMessage);
 }

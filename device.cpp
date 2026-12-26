@@ -19,6 +19,7 @@
 // Copyright 2026 GAA Custom Electronics, LLC. All rights reserved.
 // =============================================================================
 #include "device.h"
+#include <QTextStream>
 #include "Utilities.h"
 
 // Device — constructor. Records the widget identity, config file path, and

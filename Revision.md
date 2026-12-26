@@ -517,7 +517,82 @@
 //	9.) Fixed phantom dotted box after lasso zoom out. Control panel
 //	    drag now grabs the mouse for reliable tracking.
 //     10.) Updated to Qt 6.8.2, APP_VERSION now set from MIPS.pro.
+//  2.25-dev
+//	1.) Added Tools -> Device Scripts: write, check and send a GAACE_Script
+//	    program to a script slot on a connected serial system. The dialog has
+//	    a source editor (line numbers, error line highlighted), Open/Save of
+//	    .gs files wherever the user chooses, Check and Send. Compiling runs
+//	    tools/gsc/gsc.py with Python against the device's own syscall table and
+//	    command list (read from the device when it is selected, never stored),
+//	    so compiling needs a connected device; errors and warnings (such as an
+//	    unknown cmd() name) are listed with line and column. A script that uses
+//	    syscalls is sent stamped with the table hash so the device refuses it
+//	    if its syscalls differ. Also shows the device's script limits and
+//	    syscall table, starts/stops/queries slots, and can send a precompiled
+//	    .hex file. These scripts run on the device, unlike the JavaScript
+//	    scripting console. New files: devicescript*, gscrunner*, codeeditor*
+//	    (unit tests in tests/devicescriptproto_test). Needs Python 3 until a
+//	    runtime is bundled (see MIPS_HOST_APP_INTEGRATION.md in GAACE_Script).
+//	2.) The Device Scripts compiler now ships with its own Python (3.14.10)
+//	    so users need not install one: tools/python/ has the fetch scripts
+//	    (not committed, ~50 MB per platform), MIPS.pro copies the runtime and
+//	    gsc.py into the build (Contents/Resources on macOS, beside MIPS.exe on
+//	    Windows), the release workflows fetch it, copy it into the Windows
+//	    deploy folder and sign it on macOS. About shows the gsc and Python
+//	    versions. See tools/python/README.md.
+//	3.) Comms::Transact() added: sends one command and reports ACK, NAK or
+//	    timeout, and can collect a multi-line reply of any length.
 //
-
-
-
+//	4.) Fixed (documentation review, November 2026):
+//	    - Ccontrol CheckBox: script reads/writes and method files now use the
+//	      readback mapping (e.g. HIGH/LOW); TRUE/FALSE is still accepted.
+//	    - ESIchannel write and DACchannel read now work inside a tab or
+//	      GroupBox; DACchannel write no longer matches a longer name.
+//	    - ImageBox scales the image to width x height (was height x height).
+//	    - Slider .scriptCall is now passed to the attached script.
+//	    - ScriptObj .scriptText= / .scriptCall= return "" instead of "?".
+//	    - mips.tcpSocket("Write",...) returns "" on success.
+//	    - Scripting from Tools menu: JSengine connects only the slots the
+//	      receiver has (no "No such slot" warnings), mips.SendCommand(cmd) /
+//	      mips.SendMess(cmd) single-system forms work again, and
+//	      mips.WaitForUpdate() returns at once instead of hanging.
+//	    - MIPS.pro and controlpanel.h use the lower-case file names (Linux
+//	      builds), MIPS.pro links -lzmq on Linux, CMakeLists.txt brought up to
+//	      date (aboutdialog, zmqworker, GAACEDiscovery, APP_VERSION,
+//	      GSC_SOURCE_DIR, ZeroMQ).
+//	    - scripthelp.txt and README.md updated.
+//	    - Control panel Help,filename now finds the file like the other file
+//	      commands (as given, the cfg file's folder, then the application
+//	      folder); a full path is no longer required.
+//	5.) Serial error handler (Comms::handleError) is now connected with
+//	    Qt::QueuedConnection in openSerialPort() and slotReconnect(). A
+//	    ResourceError raised inside waitForReadyRead()/waitForBytesWritten()
+//	    no longer closes the port while Qt's wait is still on the stack
+//	    (Windows use-after-free, Application Verifier stop 0x13). handleError()
+//	    ignores a deleted or already-closed port. readData2RingBuffer() doc
+//	    comment corrected (it does use waitForReadyRead(1)).
+//	6.) Network connections: a TCP port can be given after the host name or IP
+//	    address in the MIPS host name box (and the TCP/IP list) as host:port,
+//	    or [ipv6-address]:port. Without a port the default 2015 is used, as
+//	    before. Reconnecting a device found by UDP discovery now uses its
+//	    discovered port instead of 2015.
+//	7.) Device Scripts: Slot status also asks GTENA,Script<n>, so it shows
+//	    running or stopped (GSCRIPTST reports only loaded and the last run's
+//	    status, which a stopped slot keeps), and names the VM status code.
+//	8.) Find MIPS and Connect: one search at a time. The search calls
+//	    processEvents(), and the poll timer (AutoConnect, firstCall was still
+//	    true) or a repeated button press started a second search inside the
+//	    first, which deleted the systems it had found. The button now uses
+//	    clicked, is disabled during the search, and pollLoop() waits. ECHO,FALSE
+//	    is sent without a reply check, so GAACE_Core devices (GAACE Gateway)
+//	    that NAK it no longer show an error.
+//	9.) Serial ports: RTS, then DTR, are dropped before every close
+//	    (Comms::releaseModemLines, called from isMIPS(), isAMPS(),
+//	    closeSerialPort(), reopenSerialPort() and reopenPort()). ESP32-S3
+//	    devices on native USB (USB Serial/JTAG, e.g. the Vacuum-Gauge) reset
+//	    in hardware when RTS=1 and DTR=0; close() dropping both lines could pass
+//	    through that state, so Find MIPS and Connect, or a disconnect, reset
+//	    the gauge (blank display, not found). The S3 has no bit to disable this
+//	    reset, so the host avoids it. MIPS (Due/Teensy) ignore RTS and DTR low
+//	    at 115200 does not start the Due bootloader. The probes' repeated
+//	    close() calls are reduced to one.

@@ -89,7 +89,7 @@ psviewer::psviewer(QList<psgPoint *> *P, QWidget *parent) :
 
     connect(ui->chkZoomX,      &QCheckBox::clicked,              this, &psviewer::SetZoom);
     connect(ui->chkZoomY,      &QCheckBox::clicked,              this, &psviewer::SetZoom);
-    connect(ui->comboPlotItem, &QComboBox::currentIndexChanged,  this, &psviewer::PlotSelectedItem);
+    connect(ui->comboPlotItem, QOverload<int>::of(&QComboBox::currentIndexChanged),  this, &psviewer::PlotSelectedItem);
 }
 
 // ~psviewer — destructor. Releases the UI form.

@@ -36,8 +36,8 @@ bool moveWidget(QObject *obj, QWidget *frame, QObject *hook, QEvent *event)
             QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
             if(mouseEvent->button() == Qt::RightButton)
             {
-                if(mouseEvent->position().rx() > 25) return false;
-                if(mouseEvent->position().ry() > 25) return false;
+                if(mouseEvent->localPos().x() > 25) return false;
+                if(mouseEvent->localPos().y() > 25) return false;
                 frame->raise();
                 if(obj->property("moving").toBool())
                 {
@@ -48,7 +48,7 @@ bool moveWidget(QObject *obj, QWidget *frame, QObject *hook, QEvent *event)
                 else
                 {
                     obj->setProperty("moving", true);
-                    QPoint globalPos = mouseEvent->globalPosition().toPoint();
+                    QPoint globalPos = mouseEvent->globalPos();
                     obj->setProperty("grabX", globalPos.x());
                     obj->setProperty("grabY", globalPos.y());
                     // Grab the mouse so all events come here even if cursor
@@ -64,7 +64,7 @@ bool moveWidget(QObject *obj, QWidget *frame, QObject *hook, QEvent *event)
             {
                 frame->raise();
                 QMouseEvent *mouse = static_cast<QMouseEvent*>(event);
-                QPoint globalPos = mouse->globalPosition().toPoint();
+                QPoint globalPos = mouse->globalPos();
                 int lastX = obj->property("grabX").toInt();
                 int lastY = obj->property("grabY").toInt();
                 int dx = globalPos.x() - lastX;

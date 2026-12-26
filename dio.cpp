@@ -65,7 +65,7 @@ DIO::DIO(Ui::MIPS *w, Comms *c)
     connect(dui->pbRFgenerate,  SIGNAL(pressed()),                        this, SLOT(RFgenerate()));
     connect(dui->leSFREQ,       SIGNAL(editingFinished()),                this, SLOT(SetFreq()));
     connect(dui->leSWIDTH,      SIGNAL(editingFinished()),                this, SLOT(SetWidth()));
-    connect(dui->chkRemoteNav,  SIGNAL(checkStateChanged(Qt::CheckState)),this, SLOT(RemoteNavigation()));
+    connect(dui->chkRemoteNav,  SIGNAL(stateChanged(int)),this, SLOT(RemoteNavigation()));
     connect(dui->pbUPsmall,     SIGNAL(pressed()),                        this, SLOT(RemoteNavSmallUP()));
     connect(dui->pbUPlarge,     SIGNAL(pressed()),                        this, SLOT(RemoteNavLargeUP()));
     connect(dui->pbDOWNsmall,   SIGNAL(pressed()),                        this, SLOT(RemoteNavSmallDown()));
@@ -379,8 +379,8 @@ bool DIOchannel::SetValues(QString strVals)
     if(resList.count() < 2) return false;
     if(resList[1].contains("1")) DIO->setChecked(true);
     else                         DIO->setChecked(false);
-    if(resList[1].contains("1")) emit DIO->checkStateChanged(Qt::Checked);
-    else                         emit DIO->checkStateChanged(Qt::Unchecked);
+    if(resList[1].contains("1")) emit DIO->stateChanged(Qt::Checked);
+    else                         emit DIO->stateChanged(Qt::Unchecked);
     return true;
 }
 

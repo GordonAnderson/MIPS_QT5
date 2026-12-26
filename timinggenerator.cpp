@@ -148,12 +148,12 @@ TimingGenerator::TimingGenerator(QWidget *parent, QString name, QString MIPSname
     ui->comboEventSignal->clear();
     ui->comboEventSignal->addItem("","");
 
-    connect(ui->comboSelectEvent, &QComboBox::currentIndexChanged, this, [this](int){ slotEventChange(); });
+    connect(ui->comboSelectEvent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int){ slotEventChange(); });
     connect(ui->leEventStart, &QLineEdit::editingFinished, this, &TimingGenerator::slotEventUpdated);
     connect(ui->leEventWidth, &QLineEdit::editingFinished, this, &TimingGenerator::slotEventUpdated);
     connect(ui->leEventValue, &QLineEdit::editingFinished, this, &TimingGenerator::slotEventUpdated);
     connect(ui->leEventValueOff, &QLineEdit::editingFinished, this, &TimingGenerator::slotEventUpdated);
-    connect(ui->comboEventSignal, &QComboBox::currentIndexChanged, this, [this](int){ slotEventUpdated(); });
+    connect(ui->comboEventSignal, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int){ slotEventUpdated(); });
     connect(ui->pbGenerate, &QPushButton::pressed, this, &TimingGenerator::slotGenerate);
     connect(ui->pbClearEvents, &QPushButton::pressed, this, &TimingGenerator::slotClearEvents);
     connect(ui->pbLoad, &QPushButton::pressed, this, &TimingGenerator::slotLoad);
@@ -161,9 +161,9 @@ TimingGenerator::TimingGenerator(QWidget *parent, QString name, QString MIPSname
 
     // The following events will signal a new table needs to be generated so the slot
     // will clear the table field
-    connect(ui->comboMuxOrder, &QComboBox::currentIndexChanged, this, [this](int){ slotClearTable(); });
-    connect(ui->comboClockSource, &QComboBox::currentIndexChanged, this, [this](int){ slotClearTable(); });
-    connect(ui->comboTriggerSource, &QComboBox::currentIndexChanged, this, [this](int){ slotClearTable(); });
+    connect(ui->comboMuxOrder, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int){ slotClearTable(); });
+    connect(ui->comboClockSource, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int){ slotClearTable(); });
+    connect(ui->comboTriggerSource, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int){ slotClearTable(); });
     connect(ui->chkTimeMode, &QCheckBox::clicked, this, &TimingGenerator::slotClearTable);
 }
 
@@ -280,13 +280,13 @@ bool TimingGenerator::SetValues(QString strVals)
        Events.append(event);
        if(Events.count()==1)
        {
-           disconnect(ui->comboSelectEvent, &QComboBox::currentIndexChanged, nullptr, nullptr);
+           disconnect(ui->comboSelectEvent, QOverload<int>::of(&QComboBox::currentIndexChanged), nullptr, nullptr);
            ui->comboSelectEvent->clear();
            ui->comboSelectEvent->addItem("");
            ui->comboSelectEvent->addItem("New event");
            ui->comboSelectEvent->addItem("Rename event");
            ui->comboSelectEvent->addItem("Delete current");
-           connect(ui->comboSelectEvent, &QComboBox::currentIndexChanged, this, [this](int){ slotEventChange(); });
+           connect(ui->comboSelectEvent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int){ slotEventChange(); });
        }
        ui->comboSelectEvent->addItem(resList[2]);
        return true;

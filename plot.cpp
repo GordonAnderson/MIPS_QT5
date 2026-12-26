@@ -560,7 +560,7 @@ void Plot::mousePressedHM(QMouseEvent* event)
     if (event->button() != Qt::RightButton) return;
     QMenu popupMenu(tr("Plot options"), this);
     if(HeatOption) popupMenu.addAction(HeatOption);
-    popupMenu.exec(event->globalPosition().toPoint());
+    popupMenu.exec(event->globalPos());
 }
 
 // mouseMove — updates the status bar with X/Y coordinates when Track mode is active.
@@ -593,7 +593,7 @@ void Plot::mousePressed(QMouseEvent* event)
     if(ClipboardOption)        popupMenu.addAction(ClipboardOption);
     if(CommentOption)          popupMenu.addAction(CommentOption);
     if(HeatOption)             popupMenu.addAction(HeatOption);
-    popupMenu.exec(event->globalPosition().toPoint());
+    popupMenu.exec(event->globalPos());
 }
 
 // Save — writes the entire comment/command block to filename as a .plot text file

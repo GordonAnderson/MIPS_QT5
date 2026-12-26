@@ -70,6 +70,12 @@ public:
     explicit Comms(SettingsDialog *settings, QString Host, QStatusBar *statusbar);
     explicit Comms(const QString &host, int port, QStatusBar *statusbar);
     bool ConnectToMIPS();
+    //! Default TCP port for MIPS network connections.
+    static const quint16 defaultTcpPort = 2015;
+    //! Splits "host", "host:port" or "[ipv6]:port" into host name and port.
+    //! The port defaults to defaultTcpPort; returns false if a port was given
+    //! but is not a number from 1 to 65535 (the default is then used).
+    static bool splitHostPort(const QString &spec, QString *hostName, quint16 *port);
     void DisconnectFromMIPS();
     bool SendCommand(QString name, QString message);
     bool SendCommand(QString message);
@@ -77,6 +83,17 @@ public:
     QString SendMessage(QString message);
     QString SendMess(QString name, QString message);
     QString SendMess(QString message);
+
+    //! Outcome of Transact().
+    enum ReplyStatus
+    {
+        ReplyAck,       //!< The device answered with ACK (any data follows in `lines`).
+        ReplyNak,       //!< The device answered with NAK.
+        ReplyTimeout    //!< No ACK/NAK within the timeout, or the port was busy/closed.
+    };
+    ReplyStatus Transact(const QString &message, QStringList *lines = nullptr,
+                         int timeoutMs = 1000, int idleMs = 0);
+
     bool    SendString(QString name, QString message);
     bool    SendString(QString message);
     void    writeData(const QByteArray &data);
@@ -84,6 +101,7 @@ public:
     void    reopenSerialPort(void);
     void    reopenPort(void);
     void    closeSerialPort();
+    void    releaseModemLines(void);
     void    waitforline(int timeout);
     char    getchar(void);
     void    GetADCbuffer(quint16 *ADCbuffer, int NumSamples);

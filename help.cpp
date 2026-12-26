@@ -16,6 +16,7 @@
 #include <ui_help.h>
 #include <QTextOption>
 #include <QDir>
+#include <QTextStream>
 
 // Help — constructor. Sets up the plain-text viewer with a monospaced font
 // (Courier, 14 pt on macOS / 11 pt elsewhere) and 8-space tab stops.

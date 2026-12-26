@@ -9,7 +9,7 @@
 //   ModBus,Port,Baud,Parity
 //   ModChannel,Name,Add,Table,Chan,m,b,units,x,y
 //
-// Depends on:  Utilities.h, Qt Modbus (QModbusRtuSerialClient)
+// Depends on:  Utilities.h, Qt Modbus (QModbusRtuSerialMaster)
 // Author:      Gordon Anderson, GAA Custom Electronics, LLC
 // Revised:     March 2026 — documented for host app v2.22
 //
@@ -23,7 +23,7 @@
 // ModBus
 // ---------------------------------------------------------------------------
 
-// ModBus — constructor. Configures and connects a QModbusRtuSerialClient to
+// ModBus — constructor. Configures and connects a QModbusRtuSerialMaster to
 // the given port, baud rate, and parity (N/E/O). Sets Status to "Connected"
 // on success, or an error string on failure.
 ModBus::ModBus(QString Port, QString Baud, QString Parity)

@@ -3,7 +3,8 @@
 //
 // Implements the AboutDialog — a fixed-size dialog showing application
 // version, Qt build info, copyright, author contact, and two clickable
-// hyperlinks (GitHub source and GAA Google Drive documentation).
+// hyperlinks (GitHub source; documentation on www.GAACustom.com and install
+// files on the GitHub releases page).
 //
 // Depends on:  ui_aboutdialog.h  (generated from aboutdialog.ui)
 // Author:      Gordon Anderson, GAA Custom Electronics, LLC
@@ -12,6 +13,7 @@
 // Copyright 2026 GAA Custom Electronics, LLC. All rights reserved.
 // =============================================================================
 #include "aboutdialog.h"
+#include "gscrunner.h"
 #include <ui_aboutdialog.h>
 
 // AboutDialog — constructor. Populates all dynamic labels from compile-time
@@ -22,7 +24,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
     ui(new Ui::AboutDialog)
 {
     ui->setupUi(this);
-    setFixedSize(440, 360);
+    setFixedSize(440, 392);   // room for the Device Scripts compiler line and two doc/install links
 
     // ── Logo ─────────────────────────────────────────────────────────────
     // GAACElogo.ico is registered in files.qrc under the "/" prefix.
@@ -49,6 +51,10 @@ AboutDialog::AboutDialog(QWidget *parent) :
             .arg(__TIME__)
     );
 
+    // The Device Scripts compiler (gsc.py and the Python that runs it).
+    ui->lblBuildInfo->setText(ui->lblBuildInfo->text() +
+                              "\nDevice Scripts compiler: " + GscRunner::versionText());
+
     // ── Hyperlinks ────────────────────────────────────────────────────────
     // QLabel renders rich text and opens URLs in the system browser when
     // setOpenExternalLinks(true) is set. Both are also set in the .ui file
@@ -60,9 +66,9 @@ AboutDialog::AboutDialog(QWidget *parent) :
     ui->lblGitHub->setOpenExternalLinks(true);
 
     ui->lblDocs->setText(
-        "<a href=\"https://drive.google.com/drive/folders/"
-        "0B3IchPRNYqYIcjZhdGFVMVR1VzQ\">"
-        "GAA Google Drive — documentation &amp; install files</a>"
+        "Documentation: <a href=\"https://www.gaacustom.com\">www.GAACustom.com</a><br>"
+        "Install files: <a href=\"https://github.com/GordonAnderson/MIPS_QT6/releases\">"
+        "MIPS_QT6 releases on GitHub</a>"
     );
     ui->lblDocs->setOpenExternalLinks(true);
 }
