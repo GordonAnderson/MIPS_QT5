@@ -264,24 +264,16 @@ hesitate to open an Issue to discuss ideas before writing code.
 
 ## Developer notes
 
-Merge your dev branch into main while keeping the dev branch for future work:
+This repository has one long-lived branch, `main`. To bring over changes from
+MIPS_QT6:
 
-Step 1 — Switch to main and pull the latest
-
-- git checkout main
-- git pull origin main
-
-Step 2 — Merge dev into main
-
-- git merge dev
-
-Step 3 — Push main to GitHub
-
-- git push origin main
-
-Step 4 — Switch back to dev and continue working
-
-- git checkout dev
+1. Create a temporary branch from `main` and make the changes there.
+2. Run **Build Windows (Qt 5.15 / Windows 7)** on that branch. It does not
+   create a release.
+3. Test the build on a Windows 7 computer.
+4. Merge the branch into `main`, run **Release**, then **Sign Windows** if the
+   release is to be signed.
+5. Delete the temporary branch.
 
 ---
 
